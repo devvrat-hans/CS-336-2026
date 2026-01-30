@@ -1,0 +1,77 @@
+Problem 7: Heap vs Stack Growth Analysis
+
+Completed program (test.c):
+#include <stdio.h>
+#include <stdlib.h>
+
+void recurse(int depth) {
+    int stack_var;
+    printf("Stack: depth=%d, stack_var=%p\n", depth, &stack_var);
+    if (depth > 0)
+        recurse(depth - 1);
+}
+
+int main() {
+    // Allocate memory using malloc
+    int *h1 = malloc(16);
+    // Allocate memory using calloc
+    int *h2 = calloc(4, sizeof(int));
+    // Allocate another heap block
+    int *h3 = malloc(8);
+    // Print heap addresses
+    printf("Heap: h1=%p, h2=%p, h3=%p\n", h1, h2, h3);
+    // Reallocate one block using realloc
+    h3 = realloc(h3, 16);
+    printf("After realloc: h3=%p\n", h3);
+    // Recurse
+    recurse(5);
+    /* ---- DO NOT REMOVE THIS LINE ---- */
+    getchar(); // pause execution for memory inspection
+    // Free all allocated memory
+    free(h1);
+    free(h2);
+    free(h3);
+    return 0;
+}
+
+Sample runtime output (addresses vary due to ASLR):
+Heap: h1=0x103629ee0, h2=0x103629ef0, h3=0x103629f00
+After realloc: h3=0x103629f00
+Stack: depth=5, stack_var=0x16cfc25e8
+Stack: depth=4, stack_var=0x16cfc25b8
+Stack: depth=3, stack_var=0x16cfc2588
+Stack: depth=2, stack_var=0x16cfc2558
+Stack: depth=1, stack_var=0x16cfc2528
+Stack: depth=0, stack_var=0x16cfc24f8
+
+Questions:
+
+1. Compile the program and inspect the type and content of the generated file. What segments of code are visible at this stage?
+   The executable is a Mach-O binary. Visible segments include:
+   - __PAGEZERO: Null page for security.
+   - __TEXT: Contains code (__text section), read-only data.
+   - __DATA: Contains initialized data, BSS, etc.
+   - Other segments like __LINKEDIT for dynamic linking info.
+
+2. Based on runtime output:
+   (a) Does the stack grow toward higher or lower memory addresses?
+       Lower (addresses decrease from 0x16cfc25e8 to 0x16cfc24f8 as depth increases).
+   (b) Does the heap grow toward higher or lower memory addresses?
+       Higher (addresses increase from 0x103629ee0 to 0x103629f00).
+
+3. Does realloc() always preserve the original memory address? Justify your answer using observations.
+   Not always; in this case, it did (h3 remained 0x103629f00), but realloc may move to a new location if expansion isn't possible in place.
+
+4. Do memory addresses remain the same across multiple program runs? Explain the reason for any variation.
+   No, addresses vary (e.g., heap from 0x10362... to 0x10110..., stack from 0x16cfc... to 0x16f2b...). This is due to Address Space Layout Randomization (ASLR) for security.
+
+5. Perform runtime memory analysis of the program and determine the address ranges corresponding to the heap and stack segments.
+   Heap: Around 0x10110d000 - 0x10362a000 (high addresses, grows up).
+   Stack: Around 0x16cfc2000 - 0x16f2b3000 (lower addresses, grows down).
+
+6. Does memory growth always occur in page-sized units? Answer True or False and justify your answer using valid runtime outputs.
+   False. Small allocations (16 bytes) don't align to page boundaries (macOS page size 16KB/0x4000); growth happens in smaller chunks via malloc's internal management.
+
+Files created:
+- test.c: The completed program.
+- test: The compiled executable.

@@ -1,0 +1,32 @@
+Problem 2: Compiler Stack - Cross compilation
+
+The same C program is compiled on two machines:
+• Machine A: x86-64
+• Machine B: ARM
+
+For each item below, mark Same or Different and give one reason.
+
+Item              Same/Different    Reason
+C source code     Same              It's the same program written in C.
+Assembly code     Different         Assembly code is architecture-specific; x86-64 and ARM have different instruction sets.
+Object file (.o)  Different         Object files contain machine code specific to the architecture.
+Final executable  Different         Executables are compiled for specific architectures.
+
+Created files (examples):
+- test.c            : simple test program
+- test_arm.s        : assembly generated for arm64
+- test_arm.o        : object file for arm64
+- test_arm          : executable for arm64
+- test_x86.s        : assembly generated for x86_64
+- test_x86.o        : object file for x86_64
+- test_x86          : executable for x86_64
+
+Example commands used on macOS (ARM host):
+ - clang -S -arch arm64 -o test_arm.s test.c
+ - clang -c -arch arm64 -o test_arm.o test.c
+ - clang -arch arm64 -o test_arm test.c
+ - clang -S -arch x86_64 -o test_x86.s test.c
+ - clang -c -arch x86_64 -o test_x86.o test.c
+ - clang -arch x86_64 -o test_x86 test.c
+
+Note: The `test_x86` binary is built for x86_64 and won't run natively on ARM without Rosetta.

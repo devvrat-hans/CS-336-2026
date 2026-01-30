@@ -1,0 +1,33 @@
+Problem 5: Memory layout
+
+Consider the following C program:
+#include <stdio.h>
+#include <stdlib.h>
+int global_init = 10; // (1)
+int global_uninit; // (2)
+const int read_only_var = 100; // (3)
+
+void function() {
+static int static_init = 5; // (4)
+static int static_uninit; // (5)
+int local_var = 20; // (6)
+char *msg = "Hello"; // (7) points to (8)
+int *ptr = malloc(4); // (9) points to (10)
+}
+
+For each variable or value listed in the table, identify which memory segment it resides in. Choose from: Text (Code/RoData), Data, BSS, Heap, or Stack.
+
+Variable / Value          Memory Segment
+1. global_init            Data (initialized global variables)
+2. global_uninit          BSS (uninitialized global variables)
+3. read_only_var          Text (RoData) (read-only data, constants)
+4. static_init            Data (initialized static variables)
+5. static_uninit          BSS (uninitialized static variables)
+6. local_var              Stack (local variables in function stack frame)
+7. The pointer variable msg Stack (local pointer variable)
+8. The string literal "Hello" Text (RoData) (string literals are read-only)
+9. The pointer variable ptr  Stack (local pointer variable)
+10. The memory allocated by malloc Heap (dynamically allocated memory)
+
+Files created:
+- test.c: The C source code.

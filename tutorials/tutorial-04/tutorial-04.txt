@@ -1,0 +1,243 @@
+Tutorial 4 ES 336 – COA
+Tutorial 4: Hardware–Software Interface
+and Memory Layout
+ES 336 – Computer Organization and Architecture
+Indian Institute of Technology Gandhinagar
+Problem 1: Compiler Stack
+Consider the following C program:
+int add(int a, int b) {
+return a + b;
+}
+int main() {
+return add(2, 3);
+}
+1. Generate and arrange the following files in the correct order in which they are
+generated during compilation:
+test.c test.i test.s test.o executable
+2. For each file, write one line describing what kind of information it contains (e.g.,
+C code, assembly instructions, machine code).
+Problem 2: Compiler Stack - Cross compilation
+The same C program is compiled on two machines:
+• Machine A: x86-64
+• Machine B: ARM
+For each item below, mark Same or Different and give one reason.
+Item Same/Different Reason
+C source code
+Assembly code
+Object file (.o)
+Final executable
+1
+Tutorial 4 ES 336 – COA
+Problem 3: Compiler Stack - Optimisation
+The same program is compiled using two different options:
+• -O0 (no optimization)
+• -O2 (optimized)
+Answer briefly:
+1. Which version is easier to understand when viewed in assembly?
+2. Which version is likely to use more stack memory?
+Problem 4: Binary Analysis
+Compile the program from Problem 1 into an executable. Use the command hexdump -C
+-n 16 executable to answer the following:
+1. Magic Number: Look at the first 4 bytes of the file.
+• Write down the Hexadecimal values:
+• What does this sequence represent in ASCII?
+• Why does the Operating System need this ”Magic Number” at the start of the
+file?
+2. Endianness: Inspect the ELF Header information.
+• Is your executable Little Endian or Big Endian?
+• If the integer 0x12345678 is stored in memory on a Little Endian machine,
+write the sequence of bytes (low address to high address).
+Problem 5: Memory layout
+Consider the following C program:
+#include <stdio.h>
+#include <stdlib.h>
+int global_init = 10; // (1)
+int global_uninit; // (2)
+const int read_only_var = 100; // (3)
+2
+Tutorial 4 ES 336 – COA
+void function() {
+static int static_init = 5; // (4)
+static int static_uninit; // (5)
+int local_var = 20; // (6)
+char *msg = "Hello"; // (7) points to (8)
+int *ptr = malloc(4); // (9) points to (10)
+}
+For each variable or value listed in the table, identify which memory segment it resides
+in. Choose from: Text (Code/RoData), Data, BSS, Heap, or Stack.
+Variable / Value Memory Segment
+1. global init
+2. global uninit
+3. read only var
+4. static init
+5. static uninit
+6. local var
+7. The pointer variable msg
+8. The string literal "Hello"
+9. The pointer variable ptr
+10. The memory allocated by malloc
+Problem 6: Linker
+In this problem, let
+REF(x.i) → DEF(x.k)
+denote that the linker associates a reference to symbol x in module i with the definition
+of x in module k.
+If there is a link-time error, write ERROR. If the linker arbitrarily chooses one of
+multiple weak definitions, write UNKNOWN.
+Program A
+/* foo1.c */
+int main() {
+return 0;
+}
+3
+Tutorial 4 ES 336 – COA
+/* bar1.c */
+int main() {
+return 0;
+}
+Questions
+1. What happens when these modules are compiled and linked together.
+Program B
+/* foo5.c */
+#include <stdio.h>
+void f(void);
+int x = 15213;
+int y = 15212;
+int main() {
+f();
+printf("x = 0x%x y = 0x%x\n", x, y);
+return 0;
+}
+/* bar5.c */
+double x;
+void f(void) {
+x = -0.0;
+}
+Questions
+1. REF(x.1) → DEF(?)
+2. REF(x.2) → DEF(?)
+3. Does the linker report a multiple-definition error for symbol x?
+Program C
+/* Module 1: m1.c */
+4
+Tutorial 4 ES 336 – COA
+extern void foo(void);
+int x;
+void bar(void) {
+foo();
+}
+/* Module 2: m2.c */
+static void foo(void) {
+}
+int x = 42;
+Questions
+1. REF(foo.1) → DEF( ? )
+2. REF(x.1) → DEF( ? )
+3. REF(x.2) → DEF( ? )
+Problem 7: Heap vs Stack Growth Analysis
+A process has two dynamically changing memory regions: the heap and the stack. In
+this problem, you will explore how these regions are laid out in virtual memory and
+how they grow during program execution.
+Task
+Write a C program that:
+• Allocates multiple heap objects using malloc() and calloc()
+• Uses recursion to generate multiple stack frames
+• Prints the memory addresses of:
+– heap allocations
+– a local variable inside each recursive call
+5
+Tutorial 4 ES 336 – COA
+Constraints
+Your program must satisfy the following:
+• Allocate at least three heap blocks
+• Use realloc() on at least one heap block
+• Use a recursion depth of ≥ 5
+• Print memory addresses at every step
+Skeleton Code
+You are provided with a skeleton. You must complete the missing parts.
+#include <stdio.h>
+#include <stdlib.h>
+void recurse(int depth) {
+int stack_var;
+// TODO: Print address of stack_var
+if (depth > 0)
+recurse(depth - 1);
+}
+int main() {
+// TODO: Allocate memory using malloc
+// TODO: Allocate memory using calloc
+// TODO: Reallocate one block using realloc
+// TODO: Print heap addresses
+recurse(5);
+/* ---- DO NOT REMOVE THIS LINE ---- */
+getchar(); // pause execution for memory inspection
+// TODO: Free all allocated memory
+return 0;
+}
+6
+Tutorial 4 ES 336 – COA
+Questions
+1. Compile the program and inspect the type and content of the generated file. What
+segments of code are visible at this stage?
+2. Based on runtime output:
+(a) Does the stack grow toward higher or lower memory addresses?
+(b) Does the heap grow toward higher or lower memory addresses?
+3. Does realloc() always preserve the original memory address? Justify your answer
+using observations.
+4. Do memory addresses remain the same across multiple program runs? Explain the
+reason for any variation.
+5. Perform runtime memory analysis of the program and determine the address ranges
+corresponding to the heap and stack segments.
+6. Does memory growth always occur in page-sized units? Answer True or False and
+justify your answer using valid runtime outputs.
+Problem 8: Symbol Table -I
+Starter Code
+#include <stdio.h>
+#include <stdlib.h>
+int global_var = 100;
+static int static_global = 200;
+void public_func() {}
+static void private_func() {}
+void recurse(int depth) {
+int stack_var;
+if (depth > 0)
+recurse(depth - 1);
+}
+int main() {
+7
+Tutorial 4 ES 336 – COA
+int *h1 = malloc(16);
+int *h3 = calloc(4, sizeof(int));
+printf("%d\n", global_var);
+recurse(3);
+getchar();
+return 0;
+}
+Questions
+(a) Which symbols are marked with T, t, U, D, d, and B?
+(b) Which symbols are global and which are local? What is the effect of static?
+(c) Will private func be visible outside this object file?
+(d) Are symbol addresses preserved?
+(e) Do h1, h3, and stack var appear in the symbol table?
+Problem 9: Symbol Table - II
+This problem concerns the swap.o module shown in Figure 7.1(b). For each symbol that
+is defined or referenced in swap.o, indicate whether or not it will have a symbol table
+entry in the .symtab section of module swap.o. If so, indicate the module that defines
+the symbol, the symbol type (local, global, or extern), and the section (.text, .data, or
+.bss) it occupies in that module.
+Code: swap.c
+/* swap.c */
+extern int buf[];
+int *bufp0 = &buf[0];
+int *bufp1;
+void swap()
+{
+int temp;
+bufp1 = &buf[1];
+8
+Tutorial 4 ES 336 – COA
+temp = *bufp0;
+*bufp0 = *bufp1;
+*bufp1 = temp;
+}
+Symbol swap.o .symtab entry? Symbol type Module where defined Section
+9

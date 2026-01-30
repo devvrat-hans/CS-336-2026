@@ -1,0 +1,18 @@
+Problem 4: Binary Analysis
+
+Compile the program from Problem 1 into an executable. Use the command hexdump -C -n 16 executable to answer the following:
+
+1. Magic Number: Look at the first 4 bytes of the file.
+• Write down the Hexadecimal values: cf fa ed fe
+• What does this sequence represent in ASCII? Not printable ASCII characters.
+• Why does the Operating System need this "Magic Number" at the start of the file? The OS uses the magic number to identify the file type (e.g., Mach-O executable on macOS) and determine how to load and execute it.
+
+2. Endianness: Inspect the ELF Header information. (Note: On macOS, executables use Mach-O format, not ELF, but the concept is similar.)
+• Is your executable Little Endian or Big Endian? Little Endian (macOS uses little-endian byte order).
+• If the integer 0x12345678 is stored in memory on a Little Endian machine, write the sequence of bytes (low address to high address): 78 56 34 12
+
+Files created:
+- test.c: The C source code.
+- executable: The compiled Mach-O executable.
+
+Command used: gcc test.c -o executable

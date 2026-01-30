@@ -1,0 +1,32 @@
+Problem 3: Compiler Stack - Optimisation
+
+The same program is compiled using two different options:
+• -O0 (no optimization)
+• -O2 (optimized)
+
+Answer briefly:
+
+1. Which version is easier to understand when viewed in assembly?
+   -O0 (no optimization) is easier to understand, as optimized code (-O2) can rearrange instructions, inline functions, and eliminate variables, making it harder to follow the original logic.
+
+2. Which version is likely to use more stack memory?
+   -O0 is likely to use more stack memory, because optimizations in -O2 can reduce stack usage by reusing registers, eliminating unnecessary variables, and optimizing memory allocation.
+
+Generated files and sizes (using gcc on macOS ARM64):
+
+- test_O0.s (assembly, -O0): 978 bytes
+- test_O2.s (assembly, -O2): 832 bytes (smaller due to optimizations)
+- test_O0.o (object, -O0): 768 bytes
+- test_O2.o (object, -O2): 768 bytes (same size for this simple program)
+- test_O0 (executable, -O0): 33 KB
+- test_O2 (executable, -O2): 33 KB (same size, as linking adds overhead)
+
+Commands used:
+gcc -O0 -S test.c -o test_O0.s
+gcc -O0 -c test.c -o test_O0.o
+gcc -O0 test.c -o test_O0
+gcc -O2 -S test.c -o test_O2.s
+gcc -O2 -c test.c -o test_O2.o
+gcc -O2 test.c -o test_O2
+
+Note: Assembly file size differs (O2 smaller), but object/executable sizes are identical here due to the simplicity of the program and linking process.

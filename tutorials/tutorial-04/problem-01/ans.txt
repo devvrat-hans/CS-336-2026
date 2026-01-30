@@ -1,0 +1,19 @@
+Problem 1: Compiler Stack
+
+Consider the following C program:
+int add(int a, int b) {
+return a + b;
+}
+int main() {
+return add(2, 3);
+}
+
+1. Generate and arrange the following files in the correct order in which they are generated during compilation:
+test.c -> test.i -> test.s -> test.o -> executable
+
+2. For each file, write one line describing what kind of information it contains:
+test.c (C source code)
+test.i (preprocessed C code)
+test.s (assembly code)
+test.o (object file)
+executable (linked executable)

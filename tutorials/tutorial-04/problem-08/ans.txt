@@ -1,0 +1,65 @@
+Problem 8: Symbol Table -I
+
+Starter Code:
+#include <stdio.h>
+#include <stdlib.h>
+
+int global_var = 100;
+static int static_global = 200;
+
+void public_func() {}
+
+static void private_func() {}
+
+void recurse(int depth) {
+    int stack_var;
+    if (depth > 0)
+        recurse(depth - 1);
+}
+
+int main() {
+    int *h1 = malloc(16);
+    int *h3 = calloc(4, sizeof(int));
+    printf("%d\n", global_var);
+    recurse(3);
+    getchar();
+    return 0;
+}
+
+Symbol table inspection using `nm test` (on macOS, shows external symbols):
+
+0000000100000000 T __mh_execute_header
+                 U _calloc
+                 U _getchar
+0000000100008000 D _global_var
+0000000100000538 T _main
+                 U _malloc
+                 U _printf
+00000001000004f8 T _public_func
+00000001000004fc T _recurse
+
+Questions:
+
+(a) Which symbols are marked with T, t, U, D, d, and B?
+   - T (text/code): __mh_execute_header, _main, _public_func, _recurse
+   - U (undefined/external): _calloc, _getchar, _malloc, _printf
+   - D (data): _global_var
+   - No t (local text), d (local data), or B (BSS) symbols visible, as static symbols are not exported in the global symbol table.
+
+(b) Which symbols are global and which are local? What is the effect of static?
+   - Global: global_var, public_func, recurse, main (visible externally, in symbol table).
+   - Local: static_global, private_func (not in symbol table, internal to file).
+   - Effect of static: Limits symbol visibility to the current file; prevents external linkage and symbol table export.
+
+(c) Will private_func be visible outside this object file?
+   No, because it is declared static, making it local to the file.
+
+(d) Are symbol addresses preserved?
+   Yes, addresses like 0x100000538 for _main are fixed in the executable.
+
+(e) Do h1, h3, and stack_var appear in the symbol table?
+   No, they are local automatic variables, not symbols in the table.
+
+Files created:
+- test.c: The provided code.
+- test: The compiled executable.
